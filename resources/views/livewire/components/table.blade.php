@@ -8,6 +8,12 @@
             @endif
         </div>
         <div class="flex gap-2">
+            @if($options->loading)
+                <div class="flex items-center">
+                    <x-spinner wire:loading/>
+                </div>
+            @endif
+
             @if($options->bulkActions && $selectedCount > 0 && count($bulkActions) > 0)
                 <x-dropdown>
                     <x-dropdown.trigger>
@@ -17,23 +23,25 @@
                     </x-dropdown.trigger>
 
                     <x-dropdown.items>
-                        <div class="p-3 border-b border-gray-200 dark:border-neutral-700">
-                            <p class="text-sm text-gray-600 dark:text-neutral-400">
+                        <div class="p-3">
+                            <p class="text-sm text-on-surface/50 dark:text-on-surface-dark/50">
                                 {!! __('pengutables::tables.selected_items', ['selected' => $selectedCount, 'items' => $data->total()]) !!}
                             </p>
-                        </div>
 
-                        <div class="p-2 flex flex-col gap-1">
-                            @foreach($bulkActions as $action)
-                                <x-button
-                                    variant="soft"
-                                    color="secondary"
-                                    class="w-full"
-                                    wire:click="executeBulkAction('{{ $action->getLabel() }}')"
-                                >
-                                    {{ $action->getLabel() }}
-                                </x-button>
-                            @endforeach
+                            <x-divider/>
+
+                            <div class="flex flex-col gap-1">
+                                @foreach($bulkActions as $action)
+                                    <x-button
+                                        variant="soft"
+                                        color="secondary"
+                                        class="w-full"
+                                        wire:click="executeBulkAction('{{ $action->getLabel() }}')"
+                                    >
+                                        {{ $action->getLabel() }}
+                                    </x-button>
+                                @endforeach
+                            </div>
                         </div>
                     </x-dropdown.items>
                 </x-dropdown>
@@ -79,9 +87,9 @@
                                     @endif
                                 </div>
                             @endforeach
-                        </div>
 
-                        <div class="border-t border-gray-200 dark:border-neutral-700 p-3">
+                            <x-divider/>
+
                             <x-button
                                 class="w-full"
                                 wire:click="resetFilters"
@@ -137,10 +145,6 @@
                             leading-icon="search"
                         />
                     </div>
-
-                    @if($options->loading)
-                        <x-spinner wire:loading/>
-                    @endif
                 </div>
             @endif
         </div>
@@ -175,7 +179,7 @@
         <x-table>
             <x-table.header>
                 @if($options->bulkActions)
-                    <x-table.header.item class="py-1 px-3 pe-0">
+                    <x-table.header.item>
                         <x-checkbox
                             wire:model.live="selectAll"
                             :checked="$selectAll"
@@ -183,16 +187,16 @@
                     </x-table.header.item>
                 @endif
 
-                    @foreach($columns as $column)
-                        @unless($column->hidden)
-                            <x-table.header.item class="py-1 px-2.5 text-sm">
-                                @if($column->sortable)
-                                    <button
-                                        type="button"
-                                        class="flex items-center cursor-pointer py-1 gap-1 w-full"
-                                        wire:click="sort('{{ $column->key }}')">
-                                        <span class="whitespace-nowrap">{{ $column->label }}</span>
-                                        <i class="
+                @foreach($columns as $column)
+                    @unless($column->hidden)
+                        <x-table.header.item>
+                            @if($column->sortable)
+                                <button
+                                    type="button"
+                                    class="flex items-center cursor-pointer gap-1 w-full"
+                                    wire:click="sort('{{ $column->key }}')">
+                                    <span class="whitespace-nowrap">{{ $column->label }}</span>
+                                    <i class="
                                             @if($sortField === $column->key)
                                                 icon-chevron-{{ $sortDirection === 'desc' ? 'up' : 'down' }}
                                             @else
@@ -200,20 +204,20 @@
                                             @endif
                                             text-xs
                                         "></i>
-                                    </button>
-                                @else
-                                    <div class="w-full whitespace-nowrap">{{ $column->label }}</div>
-                                @endif
-                            </x-table.header.item>
-                        @endunless
-                    @endforeach
+                                </button>
+                            @else
+                                <div class="w-full whitespace-nowrap">{{ $column->label }}</div>
+                            @endif
+                        </x-table.header.item>
+                    @endunless
+                @endforeach
             </x-table.header>
 
             <x-table.body>
                 @forelse($data as $item)
                     <x-table.body.row wire:key="row-{{ $item->{$options->primaryKey} }}">
                         @if($options->bulkActions)
-                            <x-table.body.item class="py-3 ps-3">
+                            <x-table.body.item>
                                 <x-checkbox
                                     wire:click="toggleSelection('{{ (string) $item->{$options->primaryKey} }}')"
                                     value="{{ (string)$item->{$options->primaryKey} }}"
@@ -235,7 +239,7 @@
                 @empty
                     <x-table.body.row>
                         <x-table.body.item colspan="{{ count($columns) + ($options->bulkActions ? 1 : 0) }}"
-                                           class="p-3 pt-8 text-center">
+                                           class="py-6 text-center">
                             {!! __('pengutables::tables.no_results') !!}
                         </x-table.body.item>
                     </x-table.body.row>
