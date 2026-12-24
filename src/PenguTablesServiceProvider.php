@@ -35,6 +35,6 @@ class PenguTablesServiceProvider extends PackageServiceProvider
             $component->boot();
 
             return $component->exportFromState($export['state'], $export['type']);
-        })->name(config('pengutables.export_route', 'pengutables.export'));
+        })->name(config('pengutables.export_route', 'pengutables.export'))->middleware('web');
     }
 }
