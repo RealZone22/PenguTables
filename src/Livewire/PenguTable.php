@@ -281,9 +281,6 @@ abstract class PenguTable extends Component
     public function boot(): void
     {
         $this->options = $this->setupOptions();
-        if (! isset($this->perPage) || $this->perPage <= 0) {
-            $this->perPage = $this->options->perPageOptions[0];
-        }
     }
 
     public function mount(): void
@@ -293,6 +290,29 @@ abstract class PenguTable extends Component
             ->values()
             ->toArray();
         $this->initializeFilters();
+
+        $this->perPage = $this->resolvePerPage();
+    }
+
+    /**
+     * Resolve the effective "items per page" value.
+     *
+     * The ?per-page=... query string parameter (bound to $perPage via #[Url])
+     * takes precedence over the default configured via Options::setPerPage().
+     * Invalid values (e.g. 0) fall back to the configured default, and
+     * ultimately to the first entry of Options::$perPageOptions.
+     */
+    protected function resolvePerPage(): int
+    {
+        if (request()->query('per-page') !== null && $this->perPage > 0) {
+            return $this->perPage;
+        }
+
+        if ($this->options->perPage > 0) {
+            return $this->options->perPage;
+        }
+
+        return $this->options->perPageOptions[0] ?? 10;
     }
 
     public function render(): View
